@@ -17,33 +17,13 @@ export default defineEventHandler(async (event) => {
   const isDev = process.env.NODE_ENV === 'development'
   const useBrowserless = !!process.env.BLESS_TOKEN
   const useOrigin = process.env.ORIGIN === 'true'
+  const host = event.node.req.headers.host || `localhost:${process.env.PORT || 3000}`
 
-  const target = isDev
-    ? `http://localhost:${process.env.PORT || 3000}?config=${config}`
-    : `https://mts.ryanuo.cc?config=${config}`
+  // 目标地址：无论是开发环境还是 VPS 生产环境，都访问本机服务
+  const target = `http://${host}?config=${config}`
 
   try {
     let screenshot: any
-
-    if (isDev) {
-      // 🔹 本地 Puppeteer
-      const browser = await usePuppeteer()
-      const page = await browser.newPage()
-      await page.setViewport({
-        width: 1280,
-        height: 720,
-        deviceScaleFactor: 2,
-      })
-      await page.goto(target, { waitUntil: 'networkidle2', timeout: 60000 })
-      await page.waitForNetworkIdle()
-      await sleep(2000)
-
-      screenshot = await page.screenshot({ type: 'png' })
-      await browser.close()
-
-      event.node.res.setHeader('Content-Type', 'image/png')
-      return screenshot
-    }
 
     if (useOrigin) {
       // 🔹 使用 https://github.com/ryanuo/screenshot 接口截图
@@ -86,8 +66,26 @@ export default defineEventHandler(async (event) => {
 
       const arrayBuffer = await response.arrayBuffer()
       screenshot = Buffer.from(arrayBuffer)
-      return screenshot
     }
+    else {
+      // 🔹 本地/Serverless Puppeteer (默认)
+      const browser = await usePuppeteer()
+      const page = await browser.newPage()
+      await page.setViewport({
+        width: 1920,
+        height: 1080,
+        deviceScaleFactor: 3,
+      })
+      await page.goto(target, { waitUntil: 'networkidle2', timeout: 60000 })
+      await page.waitForNetworkIdle()
+      await sleep(2000)
+
+      screenshot = await page.screenshot({ type: 'png' })
+      await browser.close()
+    }
+
+    event.node.res.setHeader('Content-Type', 'image/png')
+    return screenshot
   }
   catch (err: any) {
     console.error('Screenshot failed:', err)

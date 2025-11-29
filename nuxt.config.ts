@@ -50,6 +50,10 @@ export default defineNuxtConfig({
     typedPages: true,
   },
 
+  nitro: {
+    preset: 'netlify',
+  },
+
   compatibilityDate: '2024-08-14',
 
   nitro: {

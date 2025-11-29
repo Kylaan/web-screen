@@ -22,7 +22,6 @@
     "@nuxt/eslint": "catalog:build",
     "@nuxtjs/color-mode": "catalog:build",
     "@pinia/nuxt": "catalog:build",
-    "@sparticuz/chromium": "catalog:dev",
     "@types/pako": "catalog:dev",
     "@unocss/eslint-config": "catalog:build",
     "@unocss/nuxt": "catalog:build",
@@ -36,11 +35,14 @@
     "pako": "catalog:dev",
     "pinia": "catalog:frontend",
     "puppeteer": "catalog:dev",
-    "puppeteer-core": "catalog:dev",
     "typescript": "catalog:dev",
     "unocss": "catalog:build",
     "vue": "catalog:frontend",
     "vue-tsc": "catalog:dev"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "catalog:dev",
+    "puppeteer-core": "catalog:dev"
   },
   "resolutions": {
     "@nuxt/devtools": "catalog:build",
